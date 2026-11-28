@@ -21,7 +21,7 @@
   "hudFontWeight": "bold",
   "hudFontColor": "#D8F3FF",
   "hudAlign": "left",
-  "commits": 658,
+  "commits": 706,
   "username": "PathumSandeepa",
   "languages": [
     {
@@ -49,8 +49,8 @@
       "color": "#4F5D95"
     },
     {
-      "name": "Blade",
-      "color": "#8B949E"
+      "name": "Go",
+      "color": "#00ADD8"
     }
   ],
   "readme": {
