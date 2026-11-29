@@ -252,13 +252,7 @@
           "id": "r-email",
           "kind": "kv",
           "key": "Email",
-          "value": "hello@example.com"
-        },
-        {
-          "id": "r-web",
-          "kind": "kv",
-          "key": "Website",
-          "value": "{{WEBSITE}}"
+          "value": "pathumsandeepa13@gmail.com"
         },
         {
           "id": "r-sp3",
