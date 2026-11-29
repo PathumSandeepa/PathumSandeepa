@@ -21,7 +21,7 @@
   "hudFontWeight": "bold",
   "hudFontColor": "#D8F3FF",
   "hudAlign": "left",
-  "commits": 706,
+  "commits": 716,
   "username": "PathumSandeepa",
   "languages": [
     {
@@ -108,7 +108,8 @@
           "nestjs",
           "express",
           "skill-open-source"
-        ]
+        ],
+        "visible": false
       }
     ],
     "savedOrganizedCards": null,
@@ -142,6 +143,149 @@
         "enabled": true
       }
     ],
-    "rawOverride": null
+    "rawOverride": null,
+    "bannerSource": "creature",
+    "customBannerImagePath": null,
+    "customBannerAlt": "Profile banner",
+    "customBannerAlign": "center",
+    "customBannerWidth": 760,
+    "showLinksRow": false,
+    "showCreatureBanner": false,
+    "terminalCard": {
+      "enabled": true,
+      "mediaSide": "left",
+      "mediaSource": "image",
+      "imageStyle": "original",
+      "imageDataUrl": null,
+      "imageSourceDataUrl": null,
+      "imageWidth": 260,
+      "imageRadius": 4,
+      "asciiColorMode": "tinted",
+      "creatureRotation": 0,
+      "creatureFlipX": false,
+      "creatureFlipY": false,
+      "headerText": "{{USERNAME}}@github",
+      "fontFamily": "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
+      "fontSize": 12.5,
+      "fontWeight": 600,
+      "lineHeight": 16,
+      "cardRadius": 6,
+      "darkColors": {
+        "bg": "#1A1B26",
+        "header": "#7AA2F7",
+        "key": "#C8FF68",
+        "value": "#C0CAF5",
+        "dots": "#414868",
+        "border": "#292E42"
+      },
+      "lightColors": {
+        "bg": "#F8FAFC",
+        "header": "#2E6BE6",
+        "key": "#7847BD",
+        "value": "#1E293B",
+        "dots": "#B4BCCE",
+        "border": "#DCE1EB"
+      },
+      "rows": [
+        {
+          "id": "r-os",
+          "kind": "kv",
+          "key": "OS",
+          "value": "Linux, macOS, Windows"
+        },
+        {
+          "id": "r-uptime",
+          "kind": "kv",
+          "key": "Uptime",
+          "value": "Building on GitHub"
+        },
+        {
+          "id": "r-role",
+          "kind": "kv",
+          "key": "Kernel",
+          "value": "Full-Stack Engineer"
+        },
+        {
+          "id": "r-host",
+          "kind": "kv",
+          "key": "Host",
+          "value": "{{COMPANY}}"
+        },
+        {
+          "id": "r-loc",
+          "kind": "kv",
+          "key": "Region",
+          "value": "{{LOCATION}}"
+        },
+        {
+          "id": "r-ide",
+          "kind": "kv",
+          "key": "IDE",
+          "value": "VS Code, Terminal"
+        },
+        {
+          "id": "r-sp1",
+          "kind": "spacer"
+        },
+        {
+          "id": "r-lang",
+          "kind": "kv",
+          "key": "Languages.Programming",
+          "value": "{{LANGUAGES}}"
+        },
+        {
+          "id": "r-real",
+          "kind": "kv",
+          "key": "Languages.Real",
+          "value": "English"
+        },
+        {
+          "id": "r-sp2",
+          "kind": "spacer"
+        },
+        {
+          "id": "r-sec-contact",
+          "kind": "section",
+          "title": "Contact"
+        },
+        {
+          "id": "r-email",
+          "kind": "kv",
+          "key": "Email",
+          "value": "hello@example.com"
+        },
+        {
+          "id": "r-web",
+          "kind": "kv",
+          "key": "Website",
+          "value": "{{WEBSITE}}"
+        },
+        {
+          "id": "r-sp3",
+          "kind": "spacer"
+        },
+        {
+          "id": "r-sec-stats",
+          "kind": "section",
+          "title": "GitHub Stats"
+        },
+        {
+          "id": "r-pair-1",
+          "kind": "pair",
+          "leftKey": "Repos",
+          "leftValue": "{{REPOS}}",
+          "rightKey": "Stars",
+          "rightValue": "{{STARS}}"
+        },
+        {
+          "id": "r-pair-2",
+          "kind": "pair",
+          "leftKey": "Commits",
+          "leftValue": "{{COMMITS}}",
+          "rightKey": "Followers",
+          "rightValue": "{{FOLLOWERS}}"
+        }
+      ]
+    }
   }
 }
