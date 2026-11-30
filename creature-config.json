@@ -14,14 +14,14 @@
   "waterMode": "clear",
   "languageCount": 3,
   "animationSpeed": 1,
-  "showHud": true,
+  "showHud": false,
   "customTitle": "",
   "hudFontSize": 14,
   "hudFontFamily": "sans",
   "hudFontWeight": "bold",
   "hudFontColor": "#D8F3FF",
   "hudAlign": "left",
-  "commits": 718,
+  "commits": 748,
   "username": "PathumSandeepa",
   "languages": [
     {
@@ -78,7 +78,7 @@
     "stackCards": [
       {
         "id": "restored-card-1",
-        "title": "",
+        "title": "Spring",
         "badgeIds": [
           "java",
           "php",
@@ -88,28 +88,21 @@
           "nextjs",
           "tailwindcss",
           "nodejs",
-          "python",
-          "postgresql",
-          "mongodb",
-          "graphql",
           "docker",
           "git",
-          "githubactions",
           "linux",
           "figma",
           "sql",
           "vue",
-          "html5",
           "css",
           "redux",
           "vite",
-          "shadcnui",
-          "mui",
           "nestjs",
           "express",
-          "skill-open-source"
+          "skill-open-source",
+          "spring"
         ],
-        "visible": false
+        "visible": true
       }
     ],
     "savedOrganizedCards": null,
@@ -150,7 +143,7 @@
     "customBannerAlign": "center",
     "customBannerWidth": 760,
     "showLinksRow": false,
-    "showCreatureBanner": false,
+    "showCreatureBanner": true,
     "terminalCard": {
       "enabled": true,
       "mediaSide": "left",
@@ -171,20 +164,20 @@
       "lineHeight": 16,
       "cardRadius": 6,
       "darkColors": {
-        "bg": "#1A1B26",
-        "header": "#7AA2F7",
-        "key": "#C8FF68",
-        "value": "#C0CAF5",
-        "dots": "#414868",
-        "border": "#292E42"
+        "bg": "#0D1117",
+        "header": "#58A6FF",
+        "key": "#F778BA",
+        "value": "#E6EDF3",
+        "dots": "#30363D",
+        "border": "#21262D"
       },
       "lightColors": {
-        "bg": "#F8FAFC",
-        "header": "#2E6BE6",
-        "key": "#7847BD",
-        "value": "#1E293B",
-        "dots": "#B4BCCE",
-        "border": "#DCE1EB"
+        "bg": "#FFFFFF",
+        "header": "#0969DA",
+        "key": "#B4009E",
+        "value": "#24292F",
+        "dots": "#AFB8C1",
+        "border": "#D0D7DE"
       },
       "rows": [
         {
