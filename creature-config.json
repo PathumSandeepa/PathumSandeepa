@@ -21,7 +21,7 @@
   "hudFontWeight": "bold",
   "hudFontColor": "#D8F3FF",
   "hudAlign": "left",
-  "commits": 827,
+  "commits": 842,
   "username": "PathumSandeepa",
   "languages": [
     {
@@ -37,16 +37,16 @@
       "color": "#E34C26"
     },
     {
+      "name": "Go",
+      "color": "#00ADD8"
+    },
+    {
       "name": "Java",
       "color": "#B07219"
     },
     {
       "name": "Jupyter Notebook",
       "color": "#DA5B0B"
-    },
-    {
-      "name": "Go",
-      "color": "#00ADD8"
     },
     {
       "name": "PHP",
