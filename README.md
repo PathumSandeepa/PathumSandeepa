@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="./assets/flower-banner.webp" width="100%" alt="Botanical Meadow Loop" />
+</p>
+
 <div align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./readme-assets/profile-dark.svg">
