@@ -1,6 +1,4 @@
-<p align="center">
-  <img src="./assets/flower-banner.webp" width="100%" alt="Botanical Meadow Loop" />
-</p>
+
 
 <div align="center">
 <picture>
