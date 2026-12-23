@@ -1,0 +1,42 @@
+name: Update Profile GitHub Statistics
+
+on:
+  schedule:
+    # 12:00 PM & 12:00 AM Sri Lanka Time (UTC+05:30)
+    - cron: "30 6,18 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-profile-stats
+  cancel-in-progress: true
+
+jobs:
+  update-stats:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate Live Monochrome Stats SVGs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROFILE_PAT: ${{ secrets.PROFILE_PAT }}
+          GITHUB_USERNAME: ${{ github.repository_owner }}
+          STATS_DISPLAY_NAME: Pathum
+        run: python3 scripts/update_stats.py
+
+      - name: Commit & Push Updated Stats SVGs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/stats/github-stats.svg assets/stats/github-streak.svg assets/stats/contribution-graph.svg
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update profile GitHub statistics"
+            git pull --rebase origin "${{ github.ref_name }}"
+            git push
+          else
+            echo "No profile statistics changes detected."
+          fi

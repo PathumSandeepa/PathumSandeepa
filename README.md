@@ -21,7 +21,7 @@
       <p>
         Hello there! I'm <strong><em>Pathum Sandeepa</em></strong>, a <strong>Full-Stack Software Engineer</strong> based in Colombo, Sri Lanka with <strong>3+ years of experience</strong> building and modernizing enterprise SaaS and core banking systems across Sri Lanka, Australia, New Zealand, and the UK. I focus on clean architecture, RESTful APIs, and scalable web applications across JavaScript/TypeScript, PHP, and Java/Spring Boot microservices.
       </p>
-      <p align="center">
+      <p align="left">
         💼 Associate Software Engineer at <strong>LOLC Technologies</strong><br />
         🎓 BSc (Hons) Computer Science — <strong>University of Westminster (UK)</strong><br />
         ☁️ Certified in <strong>Oracle Cloud (OCI)</strong> &amp; <strong>Microsoft Azure (AZ-900)</strong><br />
@@ -82,10 +82,10 @@
 ---
 
 <p align="center">
-  <img height="175" src="https://github-readme-stats.vercel.app/api?username=PathumSandeepa&show_icons=true&bg_color=000000&title_color=ffffff&text_color=d4d4d4&icon_color=ffffff&ring_color=ffffff&border_color=30363d&custom_title=Pathum%27s%20GitHub%20Stats" alt="Pathum's GitHub Stats" />
-  <img height="175" src="https://streak-stats.demolab.com?user=PathumSandeepa&background=000000&border=30363d&ring=ffffff&fire=ffffff&currStreakNum=ffffff&sideNums=ffffff&currStreakLabel=ffffff&sideLabels=d4d4d4&dates=8b949e" alt="Pathum's GitHub Streak" />
+  <img width="49%" src="./assets/stats/github-stats.svg" alt="Pathum's GitHub Stats" />
+  <img width="49%" src="./assets/stats/github-streak.svg" alt="Pathum's GitHub Streak" />
 </p>
 
 <p align="center">
-  <img width="100%" src="https://github-readme-activity-graph.ashutosh-dwivedi0710.workers.dev/graph?username=PathumSandeepa&bg_color=000000&color=ffffff&line=ffffff&point=ffffff&area=true&area_color=262626&border_color=30363d&custom_title=Pathum%27s%20Contribution%20Graph" alt="Pathum's Contribution Graph" />
+  <img width="100%" src="./assets/stats/contribution-graph.svg" alt="Pathum's Contribution Graph" />
 </p>
