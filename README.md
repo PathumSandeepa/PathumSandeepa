@@ -10,9 +10,6 @@
 </p>
 
 <br />
-
-<h3 align="center"><em>📈 Statistics</em></h3>
-
 ---
 
 <p align="center">
