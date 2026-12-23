@@ -496,7 +496,7 @@ def _eval_dual_phase_disk(
     t_norm: float,
     textures: dict,
     loop_sec: float,
-    angular_speed_scale: float = 3.6,
+    angular_speed_scale: float = 4.6,
 ) -> tuple[np.ndarray, np.ndarray]:
     """
     Evaluate physically advected relativistic accretion disk plasma emission & soft dust clouds.
@@ -573,12 +573,541 @@ def _eval_dual_phase_disk(
     return emit_mod, dust_mod
 
 
+# ---------------------------------------------------------------------------
+# Stage 2B: Real-Physics Moving Space Rocks (3D RK4 Gravitational Infall &
+# Curved Flybys, Sub-Frame Shutter Motion Blur & Monochrome Regolith Shading)
+# ---------------------------------------------------------------------------
+DISK_OMEGA_SCALE = 4.6
+SHADOW_EXCLUSION_PX = 185.0  # Strict minimum screen distance from black hole shadow center
+
+
+def _camera_basis():
+    """Return exact camera position and orthonormal world basis matching _trace_strip."""
+    inc = np.radians(INC_DEG)
+    si, ci = np.sin(inc), np.cos(inc)
+    cam_pos = np.array([0.0, D_CAM * si, D_CAM * ci], dtype=np.float64)
+    fwd = np.array([0.0, -si, -ci], dtype=np.float64)
+    right = np.array([1.0, 0.0, 0.0], dtype=np.float64)
+    up = np.array([0.0, ci, -si], dtype=np.float64)
+    ang = np.radians(-ROLL_DEG)  # +19.8 deg
+    ca, sa = np.cos(ang), np.sin(ang)
+    return cam_pos, fwd, right, up, ca, sa
+
+
+def _pixel_to_ray_dir(px: np.ndarray, py: np.ndarray):
+    """Exact unit ray directions in Schwarzschild world space for output pixel coords (px, py)."""
+    _, fwd, right, up, ca, sa = _camera_basis()
+    dx = px - SHADOW_CX
+    dy = py - SHADOW_CY
+    u_cam = dx * ca - dy * sa
+    v_cam = -dx * sa - dy * ca
+    rx = fwd[0] * FOCAL_PX + right[0] * u_cam + up[0] * v_cam
+    ry = fwd[1] * FOCAL_PX + right[1] * u_cam + up[1] * v_cam
+    rz = fwd[2] * FOCAL_PX + right[2] * u_cam + up[2] * v_cam
+    nrm = np.sqrt(rx * rx + ry * ry + rz * rz) + 1e-12
+    return rx / nrm, ry / nrm, rz / nrm
+
+
+def _ray_dir_to_pixel(dvec: np.ndarray):
+    """Invert camera projection: world ray direction -> output pixel (px, py)."""
+    _, fwd, right, up, ca, sa = _camera_basis()
+    df = float(np.dot(dvec, fwd))
+    if df <= 1e-6:
+        return None
+    u_cam = float(np.dot(dvec, right)) * FOCAL_PX / df
+    v_cam = float(np.dot(dvec, up)) * FOCAL_PX / df
+    dx = u_cam * ca - v_cam * sa
+    dy = -u_cam * sa - v_cam * ca
+    return SHADOW_CX + dx, SHADOW_CY + dy
+
+
+def _world_to_pixel(p_world: np.ndarray):
+    """Project 3D world point to output pixel (px, py)."""
+    cam_pos, _, _, _, _, _ = _camera_basis()
+    rel = p_world - cam_pos
+    dist = float(np.linalg.norm(rel))
+    if dist < 1e-6:
+        return None
+    return _ray_dir_to_pixel(rel / dist)
+
+
+def _make_asteroid_shape(seed: int, radius: float, elongated: bool = False) -> dict:
+    """Create a deterministic irregular 3D rocky asteroid/shard SDF (triaxial lobes + craters)."""
+    rng = np.random.default_rng(seed)
+    if elongated:
+        axes = np.array([rng.uniform(1.15, 1.48), rng.uniform(0.62, 0.85), rng.uniform(0.75, 1.05)], dtype=np.float32)
+    else:
+        axes = rng.uniform(0.76, 1.24, size=3).astype(np.float32)
+    axes /= float(np.cbrt(np.prod(axes)))
+
+    lobe_dirs = rng.normal(size=(6, 3)).astype(np.float32)
+    lobe_dirs /= np.linalg.norm(lobe_dirs, axis=1, keepdims=True) + 1e-8
+    lobe_freq = rng.uniform(2.2, 5.2, size=6).astype(np.float32)
+    lobe_amp = rng.uniform(0.04, 0.10, size=6).astype(np.float32)
+    lobe_phase = rng.uniform(0.0, 2.0 * np.pi, size=6).astype(np.float32)
+
+    crat_dirs = rng.normal(size=(8, 3)).astype(np.float32)
+    crat_dirs /= np.linalg.norm(crat_dirs, axis=1, keepdims=True) + 1e-8
+    crat_depth = rng.uniform(0.04, 0.12, size=8).astype(np.float32)
+    crat_width = rng.uniform(0.05, 0.16, size=8).astype(np.float32)
+
+    spin_axis = rng.normal(size=3).astype(np.float64)
+    spin_axis /= np.linalg.norm(spin_axis) + 1e-12
+    tmp = np.array([1.0, 0.0, 0.0]) if abs(spin_axis[0]) < 0.8 else np.array([0.0, 1.0, 0.0])
+    wob_axis = np.cross(spin_axis, tmp)
+    wob_axis /= np.linalg.norm(wob_axis) + 1e-12
+
+    return {
+        "radius": np.float32(radius),
+        "axes": axes,
+        "lobe_dirs": lobe_dirs,
+        "lobe_freq": lobe_freq,
+        "lobe_amp": lobe_amp,
+        "lobe_phase": lobe_phase,
+        "crat_dirs": crat_dirs,
+        "crat_depth": crat_depth,
+        "crat_width": crat_width,
+        "spin_axis": spin_axis,
+        "wob_axis": wob_axis,
+        "spin_phase0": float(rng.uniform(0.0, 2.0 * np.pi)),
+        "albedo": float(rng.uniform(0.72, 1.05)),
+    }
+
+
+def _rodrigues_matrix(axis: np.ndarray, angle: float) -> np.ndarray:
+    """Exact 3x3 Rodrigues rotation matrix around unit vector axis by angle (radians)."""
+    ax, ay, az = float(axis[0]), float(axis[1]), float(axis[2])
+    c, s = np.cos(angle), np.sin(angle)
+    t = 1.0 - c
+    return np.array(
+        [
+            [t * ax * ax + c, t * ax * ay - s * az, t * ax * az + s * ay],
+            [t * ax * ay + s * az, t * ay * ay + c, t * ay * az - s * ax],
+            [t * ax * az - s * ay, t * ay * az + s * ax, t * az * az + c],
+        ],
+        dtype=np.float32,
+    )
+
+
+def _asteroid_rotation(shape: dict, u_phase: float, spin_turns: float = 1.5) -> np.ndarray:
+    """3D rigid-body tumbling rotation matrix along trajectory phase u in [0, 1]."""
+    theta = shape["spin_phase0"] + 2.0 * np.pi * spin_turns * u_phase
+    wob = 0.16 * np.sin(2.0 * np.pi * u_phase + shape["spin_phase0"])
+    r_spin = _rodrigues_matrix(shape["spin_axis"], theta)
+    r_wob = _rodrigues_matrix(shape["wob_axis"], wob)
+    return (r_wob @ r_spin).astype(np.float32)
+
+
+def _eval_asteroid_sdf(q: np.ndarray, shape: dict) -> np.ndarray:
+    """Evaluate irregular cratered 3D rocky asteroid SDF for local points q of shape (N, 3)."""
+    d = np.sqrt(np.sum(q * q, axis=-1)) + np.float32(1e-8)
+    u = q / d[:, None]
+
+    ax = shape["axes"]
+    r_tri = np.float32(1.0) / np.sqrt(
+        (u[:, 0] / ax[0]) ** 2 + (u[:, 1] / ax[1]) ** 2 + (u[:, 2] / ax[2]) ** 2 + np.float32(1e-8)
+    )
+
+    proj_l = u @ shape["lobe_dirs"].T
+    lobes = np.sum(
+        shape["lobe_amp"][None, :] * np.sin(proj_l * shape["lobe_freq"][None, :] + shape["lobe_phase"][None, :]),
+        axis=-1,
+    )
+
+    proj_c = u @ shape["crat_dirs"].T
+    dist_ang = np.maximum(np.float32(1.0) - proj_c, np.float32(0.0))
+    w = shape["crat_width"][None, :]
+    crat_bowl = np.exp(-dist_ang / w)
+    crat_rim = np.exp(-((dist_ang - np.float32(1.15) * w) / (np.float32(0.45) * w)) ** 2) * np.float32(0.22)
+    craters = np.sum(shape["crat_depth"][None, :] * (crat_bowl - crat_rim), axis=-1)
+
+    r_surf = shape["radius"] * np.clip(r_tri + lobes - craters, np.float32(0.45), np.float32(1.48))
+    return (d - r_surf) * np.float32(0.70)
+
+
+def _shade_asteroid(
+    hit_world: np.ndarray,
+    hit_local: np.ndarray,
+    view_dir: np.ndarray,
+    rot: np.ndarray,
+    shape: dict,
+    light_boost: float = 1.0,
+) -> np.ndarray:
+    """
+    Physically based pure-monochrome Lommel-Seeliger rocky regolith photometry
+    illuminated exclusively by the black hole's glowing accretion disk & Doppler core.
+    """
+    eps = shape["radius"] * np.float32(0.018)
+    k0 = np.array([1.0, -1.0, -1.0], dtype=np.float32) * eps
+    k1 = np.array([-1.0, -1.0, 1.0], dtype=np.float32) * eps
+    k2 = np.array([-1.0, 1.0, -1.0], dtype=np.float32) * eps
+    k3 = np.array([1.0, 1.0, 1.0], dtype=np.float32) * eps
+
+    f0 = _eval_asteroid_sdf(hit_local + k0, shape)[:, None]
+    f1 = _eval_asteroid_sdf(hit_local + k1, shape)[:, None]
+    f2 = _eval_asteroid_sdf(hit_local + k2, shape)[:, None]
+    f3 = _eval_asteroid_sdf(hit_local + k3, shape)[:, None]
+
+    n_loc = k0 * f0 + k1 * f1 + k2 * f2 + k3 * f3
+    n_loc /= np.linalg.norm(n_loc, axis=-1, keepdims=True) + np.float32(1e-8)
+    n_world = n_loc @ rot.T
+    n_world /= np.linalg.norm(n_world, axis=-1, keepdims=True) + np.float32(1e-8)
+
+    u_loc = hit_local / (np.linalg.norm(hit_local, axis=-1, keepdims=True) + np.float32(1e-8))
+    grain = (
+        np.float32(0.55) * np.sin(u_loc[:, 0] * np.float32(19.0) + u_loc[:, 1] * np.float32(13.0))
+        * np.cos(u_loc[:, 2] * np.float32(17.0) - u_loc[:, 0] * np.float32(11.0))
+        + np.float32(0.45) * np.sin(u_loc[:, 1] * np.float32(31.0) - u_loc[:, 2] * np.float32(23.0))
+    )
+    regolith_var = np.float32(0.84) + np.float32(0.24) * grain
+
+    l1_vec = np.array([-3.2, 0.0, 0.8], dtype=np.float32)[None, :] - hit_world
+    d1 = np.linalg.norm(l1_vec, axis=-1, keepdims=True) + np.float32(1e-6)
+    l1 = l1_vec / d1
+
+    l2_vec = np.array([0.0, 0.0, 0.0], dtype=np.float32)[None, :] - hit_world
+    d2 = np.linalg.norm(l2_vec, axis=-1, keepdims=True) + np.float32(1e-6)
+    l2 = l2_vec / d2
+
+    v_hat = -view_dir
+    mu = np.maximum(np.sum(n_world * v_hat, axis=-1), np.float32(0.02))
+
+    mu0_1 = np.sum(n_world * l1, axis=-1)
+    mu0_2 = np.sum(n_world * l2, axis=-1)
+    m1 = np.maximum(mu0_1 + np.float32(0.10), np.float32(0.0))
+    m2 = np.maximum(mu0_2 + np.float32(0.14), np.float32(0.0))
+    ls1 = (m1 / (m1 + mu + np.float32(0.14))) * np.clip((mu0_1 + np.float32(0.12)) / np.float32(0.24), np.float32(0.0), np.float32(1.0))
+    ls2 = (m2 / (m2 + mu + np.float32(0.16))) * np.clip((mu0_2 + np.float32(0.16)) / np.float32(0.28), np.float32(0.0), np.float32(1.0))
+
+    rim = np.power(np.maximum(np.float32(1.0) - mu, np.float32(0.0)), np.float32(2.4))
+    back_lit = np.maximum(np.sum(-v_hat * l1, axis=-1) * np.float32(0.5) + np.float32(0.5), np.float32(0.0))
+    rim_glow = rim * (np.float32(0.28) * m1 + np.float32(0.22) * back_lit * np.clip(mu0_1 + np.float32(0.40), np.float32(0.0), np.float32(1.0)))
+
+    # Realistic inverse-distance brightening as a rock falls closer to the glowing accretion disk
+    dist_scale = np.clip(np.float32(18.5) / (d2[:, 0] + np.float32(4.5)), np.float32(0.45), np.float32(2.45))
+
+    lum = (
+        np.float32(shape["albedo"] * light_boost)
+        * dist_scale
+        * regolith_var
+        * (np.float32(0.84) * ls1 + np.float32(0.48) * ls2 + rim_glow)
+        + np.float32(0.015)
+    )
+    return np.clip(lum, np.float32(0.012), np.float32(2.8))
+
+
+def _integrate_gravity_trajectory(
+    p0: np.ndarray,
+    v0: np.ndarray,
+    mu_grav: float,
+    duration: float = 4.0,
+    n_steps: int = 160,
+    min_shadow_px: float = SHADOW_EXCLUSION_PX,
+) -> np.ndarray:
+    """
+    Integrate exact 3D Newtonian/Schwarzschild gravitational acceleration:
+        d²p/dt² = -mu_grav * p / |p|³
+    via 4th-order Runge-Kutta (RK4). Automatically halts before the trajectory ever enters
+    the black hole shadow exclusion zone (d_screen < min_shadow_px or r < 4.5 r_s), then
+    resamples uniformly in time so u in [0, 1] maps smoothly along the safe physical arc.
+    """
+    pts = [p0.copy()]
+    p = p0.astype(np.float64).copy()
+    v = v0.astype(np.float64).copy()
+    dt = duration / float(n_steps)
+
+    def _acc(pos):
+        r2 = float(np.dot(pos, pos))
+        return -mu_grav * pos / ((r2 * np.sqrt(r2)) + 1e-9)
+
+    for _ in range(n_steps):
+        k1v = _acc(p)
+        k1p = v
+        k2v = _acc(p + 0.5 * dt * k1p)
+        k2p = v + 0.5 * dt * k1v
+        k3v = _acc(p + 0.5 * dt * k2p)
+        k3p = v + 0.5 * dt * k2v
+        k4v = _acc(p + dt * k3p)
+        k4p = v + dt * k3v
+
+        p_next = p + (dt / 6.0) * (k1p + 2.0 * k2p + 2.0 * k3p + k4p)
+        v_next = v + (dt / 6.0) * (k1v + 2.0 * k2v + 2.0 * k3v + k4v)
+
+        # Strict safety check: never let any rock enter the black hole shadow or inner photon ring!
+        r_next = float(np.linalg.norm(p_next))
+        proj = _world_to_pixel(p_next)
+        if r_next < 4.4 or proj is None:
+            break
+        d_shadow = float(np.hypot(proj[0] - SHADOW_CX, proj[1] - SHADOW_CY))
+        if d_shadow < min_shadow_px:
+            break
+
+        p, v = p_next, v_next
+        pts.append(p.copy())
+
+    arr = np.array(pts, dtype=np.float64)
+    # Resample to uniform 161-point lookup table over u in [0, 1]
+    if len(arr) < 2:
+        return np.repeat(p0[None, :], 161, axis=0)
+    u_src = np.linspace(0.0, 1.0, len(arr))
+    u_dst = np.linspace(0.0, 1.0, 161)
+    out = np.stack([np.interp(u_dst, u_src, arr[:, c]) for c in range(3)], axis=-1)
+    return out
+
+
+def _sample_trajectory(traj: np.ndarray, u: float) -> np.ndarray:
+    """Linearly interpolate 3D world position on pre-integrated RK4 trajectory at u in [0, 1]."""
+    u_clamped = float(np.clip(u, 0.0, 1.0))
+    idx_f = u_clamped * (len(traj) - 1)
+    i0 = int(idx_f)
+    i1 = min(i0 + 1, len(traj) - 1)
+    frac = idx_f - i0
+    return traj[i0] * (1.0 - frac) + traj[i1] * frac
+
+
+def _render_moving_rock_shutter(
+    img: np.ndarray,
+    rock: dict,
+    t_norm: float,
+    n_frames: int,
+    sh: int,
+    sw: int,
+):
+    """
+    Render a moving 3D rocky asteroid/shard along its exact RK4 gravitational trajectory
+    with physically accurate sub-frame temporal shutter motion blur (smooth continuous
+    streaks when accelerating under gravity, razor-sharp tumbling 3D rock when slow!).
+    """
+    u = (t_norm * rock["cycles"] + rock["phase0"]) % 1.0
+
+    # Smooth physical entry/exit envelope (no pop at loop boundary or outer halo dissolution)
+    fade_in = float(np.clip(u / rock["fade_in_u"], 0.0, 1.0))
+    fade_in = fade_in * fade_in * (3.0 - 2.0 * fade_in)
+    fade_out = float(np.clip((1.0 - u) / rock["fade_out_u"], 0.0, 1.0))
+    fade_out = fade_out * fade_out * (3.0 - 2.0 * fade_out)
+    vis = fade_in * fade_out
+    if vis < 1e-3:
+        return
+
+    traj = rock["traj"]
+    shape = rock["shape"]
+    cam_pos, _, _, _, _, _ = _camera_basis()
+
+    # Compute screen displacement over one cinematic shutter exposure (~210 deg shutter = 0.58 frame)
+    du_frame = rock["cycles"] / float(n_frames)
+    du_shutter = du_frame * rock["shutter_frac"]
+    u_a = max(0.0, u - 0.5 * du_shutter)
+    u_b = min(1.0, u + 0.5 * du_shutter)
+    p_a = _sample_trajectory(traj, u_a)
+    p_b = _sample_trajectory(traj, u_b)
+    proj_a = _world_to_pixel(p_a)
+    proj_b = _world_to_pixel(p_b)
+    if proj_a is None or proj_b is None:
+        return
+
+    # Extra safety guard: never draw inside black hole shadow exclusion radius
+    proj_mid = _world_to_pixel(_sample_trajectory(traj, u))
+    if proj_mid is None:
+        return
+    if np.hypot(proj_mid[0] - SHADOW_CX, proj_mid[1] - SHADOW_CY) < SHADOW_EXCLUSION_PX - 6.0:
+        return
+
+    streak_px = float(np.hypot(proj_b[0] - proj_a[0], proj_b[1] - proj_a[1]))
+    # Choose temporal sub-samples dynamically so fast streaks are 100% smooth & strobe-free!
+    if streak_px < 0.7:
+        n_sub = 1
+    elif streak_px < 3.5:
+        n_sub = 5
+    elif streak_px < 8.5:
+        n_sub = 7
+    else:
+        n_sub = 11
+
+    r_rock = float(shape["radius"])
+    r_bound = r_rock * 1.60
+    dist_mid = max(float(np.linalg.norm(_sample_trajectory(traj, u) - cam_pos)), 4.0)
+    app_r_px = (r_bound / dist_mid) * FOCAL_PX
+
+    # Combined supersampled bounding box covering entire shutter streak + rock radius
+    min_px = min(proj_a[0], proj_b[0]) - app_r_px - 2.0
+    max_px = max(proj_a[0], proj_b[0]) + app_r_px + 2.0
+    min_py = min(proj_a[1], proj_b[1]) - app_r_px - 2.0
+    max_py = max(proj_a[1], proj_b[1]) + app_r_px + 2.0
+
+    x0 = max(0, int(np.floor(min_px * SUPERSAMPLE)))
+    x1 = min(sw, int(np.ceil(max_px * SUPERSAMPLE)) + 1)
+    y0 = max(0, int(np.floor(min_py * SUPERSAMPLE)))
+    y1 = min(sh, int(np.ceil(max_py * SUPERSAMPLE)) + 1)
+    if x1 <= x0 or y1 <= y0:
+        return
+
+    pw, ph = x1 - x0, y1 - y0
+    px = (np.arange(x0, x1, dtype=np.float64) + 0.5) / SUPERSAMPLE
+    py = (np.arange(y0, y1, dtype=np.float64) + 0.5) / SUPERSAMPLE
+    gx, gy = np.meshgrid(px, py)
+    dx, dy, dz = _pixel_to_ray_dir(gx.ravel(), gy.ravel())
+    dvec = np.stack([dx, dy, dz], axis=-1).astype(np.float32)
+
+    cam_f = cam_pos.astype(np.float32)
+    n_pix = dvec.shape[0]
+    accum_alpha = np.zeros(n_pix, dtype=np.float32)
+    accum_lum = np.zeros(n_pix, dtype=np.float32)
+
+    # Subtle radiative brightening as infall shards near the blazing outer accretion halo
+    heat_boost = rock["light_boost"] * (1.0 + 0.35 * (u ** 2.5) if rock["is_infall"] else 1.0)
+
+    if n_sub == 1:
+        u_samples = [u]
+    else:
+        u_samples = np.linspace(u_a, u_b, n_sub)
+
+    inv_n = np.float32(1.0 / len(u_samples))
+    for us in u_samples:
+        p_s = _sample_trajectory(traj, float(us))
+        rot_s = _asteroid_rotation(shape, float(us), spin_turns=rock["spin_turns"])
+        pr_f = p_s.astype(np.float32)
+
+        oc = cam_f - pr_f
+        b_dot = dvec @ oc
+        c_val = float(np.dot(oc, oc) - r_bound * r_bound)
+        disc = b_dot * b_dot - np.float32(c_val)
+        cand = np.flatnonzero(disc > 0.0)
+        if cand.size == 0:
+            continue
+
+        sq = np.sqrt(disc[cand])
+        t_cur = np.maximum(-b_dot[cand] - sq, np.float32(0.0))
+        t_max = -b_dot[cand] + sq
+        d_c = dvec[cand]
+
+        sub_hit = np.zeros(cand.size, dtype=bool)
+        for _ in range(14):
+            alive = (~sub_hit) & (t_cur < t_max)
+            if not np.any(alive):
+                break
+            al = np.flatnonzero(alive)
+            qw = cam_f[None, :] + t_cur[al, None] * d_c[al] - pr_f[None, :]
+            ql = qw @ rot_s
+            sd = _eval_asteroid_sdf(ql, shape)
+            struck = sd < np.float32(r_rock * 0.008)
+            if np.any(struck):
+                sub_hit[al[struck]] = True
+            t_cur[al[~struck]] += np.maximum(sd[~struck], np.float32(r_rock * 0.014))
+
+        if np.any(sub_hit):
+            hl = np.flatnonzero(sub_hit)
+            p_idx = cand[hl]
+            hw = cam_f[None, :] + t_cur[hl, None] * d_c[hl]
+            h_loc = (hw - pr_f[None, :]) @ rot_s
+            lum = _shade_asteroid(hw, h_loc, d_c[hl], rot_s, shape, light_boost=heat_boost)
+            accum_alpha[p_idx] += inv_n
+            accum_lum[p_idx] += lum * inv_n
+
+    if not np.any(accum_alpha > 0.0):
+        return
+
+    # Physically accurate temporal shutter alpha compositing onto supersampled HDR buffer
+    eff_alpha = accum_alpha * np.float32(vis)
+    patch = img[y0:y1, x0:x1].ravel()
+    patch = patch * (np.float32(1.0) - eff_alpha) + accum_lum * np.float32(vis)
+    img[y0:y1, x0:x1] = patch.reshape(ph, pw)
+
+
+def _build_space_obstacles() -> list[dict]:
+    """
+    Build 14 curated, well-managed small 3D moving space rocks & shards (no clutter,
+    zero rocks inside or crossing the black hole shadow!):
+      - 9 small accelerating gravitational-infall shards (1.8 - 3.8 px) curving inward
+        from all outer regions toward the outer accretion halo / sweeping disk rim.
+      - 5 small tumbling curved-flyby rocky asteroids (3.2 - 5.6 px) tracing real
+        curved hyperbolic/orbital gravitational arcs through the left & outer-disk space.
+    """
+    cam_pos, _, _, _, _, _ = _camera_basis()
+
+    def _make_rock(
+        sx0: float,
+        sy0: float,
+        dist_cam: float,
+        v_in_frac: float,
+        v_tang_ccw: float,
+        v_z_bias: float,
+        mu_grav: float,
+        app_r_px: float,
+        phase0: float,
+        seed: int,
+        is_infall: bool,
+        light_boost: float,
+        shutter_frac: float = 0.62,
+        spin_turns: float = 1.6,
+        cycles: int = 1,
+        elongated: bool = False,
+    ) -> dict:
+        rx, ry, rz = _pixel_to_ray_dir(np.array([sx0]), np.array([sy0]))
+        dvec = np.array([rx[0], ry[0], rz[0]], dtype=np.float64)
+        p0 = cam_pos + dvec * dist_cam
+
+        # Construct physically oriented initial velocity:
+        #   - radial inward unit vector toward black hole origin
+        #   - counter-clockwise tangential vector matching accretion disk angular momentum
+        r0 = float(np.linalg.norm(p0))
+        r_hat = -p0 / (r0 + 1e-9)  # inward toward (0,0,0)
+        # Disk normal is +y -> CCW tangent in xz plane is (+z, 0, -x) / hypot(x,z)
+        rh_xz = max(float(np.hypot(p0[0], p0[2])), 1e-6)
+        t_hat = np.array([p0[2] / rh_xz, 0.0, -p0[0] / rh_xz], dtype=np.float64)
+        # Also screen-plane perpendicular for upper/lower trajectories curving gracefully
+        v0 = r_hat * v_in_frac + t_hat * v_tang_ccw + np.array([0.0, 0.0, v_z_bias], dtype=np.float64)
+
+        traj = _integrate_gravity_trajectory(p0, v0, mu_grav=mu_grav, duration=4.0, n_steps=160)
+        r_world = (app_r_px / FOCAL_PX) * dist_cam
+        shape = _make_asteroid_shape(seed=seed, radius=r_world, elongated=elongated)
+        return {
+            "traj": traj,
+            "shape": shape,
+            "phase0": phase0,
+            "is_infall": is_infall,
+            "light_boost": light_boost,
+            "shutter_frac": shutter_frac,
+            "spin_turns": spin_turns,
+            "cycles": cycles,
+            "fade_in_u": 0.14 if is_infall else 0.16,
+            "fade_out_u": 0.18 if is_infall else 0.18,
+        }
+
+    rocks = [
+        # --- 9 Small Accelerating Gravitational-Infall Shards (video-inspired, monochrome, sparse) ---
+        # Evenly staggered phases so no two rocks ever bunch up in the same region!
+        # Upper-left void curving smoothly down-right toward outer upper lensed halo
+        _make_rock(290, 55, 42.0, 1.9, 1.35, 0.0, 320.0, 2.5, 0.02, 9101, True, 1.18, shutter_frac=1.15, spin_turns=2.2, elongated=True),
+        _make_rock(640, 22, 41.0, 1.6, 1.05, 0.0, 290.0, 2.1, 0.54, 9102, True, 1.12, shutter_frac=1.15, spin_turns=2.4, elongated=True),
+        # Far-left deep space curving right into the sweeping outer accretion stream
+        _make_rock(95, 250, 42.5, 2.5, 0.85, 0.0, 380.0, 2.9, 0.24, 9103, True, 1.18, shutter_frac=1.12, spin_turns=1.8, elongated=True),
+        _make_rock(165, 465, 41.0, 2.3, 0.65, 0.0, 340.0, 2.4, 0.76, 9104, True, 1.15, shutter_frac=1.15, spin_turns=2.0, elongated=True),
+        # Mid-left accelerating shards approaching outer Doppler glow (stopping well outside shadow!)
+        _make_rock(540, 195, 40.5, 1.8, 0.75, 0.0, 260.0, 2.2, 0.39, 9105, True, 1.24, shutter_frac=1.20, spin_turns=2.5, elongated=True),
+        _make_rock(495, 595, 40.0, 1.9, 0.85, 0.0, 290.0, 2.3, 0.90, 9106, True, 1.15, shutter_frac=1.15, spin_turns=2.1, elongated=True),
+        # Top-right & bottom-right outer space curving gently inward toward outer halo rim
+        _make_rock(1455, 45, 42.0, 1.5, -0.55, 0.0, 235.0, 2.1, 0.16, 9107, True, 1.12, shutter_frac=1.10, spin_turns=2.0, elongated=True),
+        _make_rock(1430, 595, 41.5, 1.6, 0.65, 0.0, 245.0, 2.2, 0.66, 9108, True, 1.14, shutter_frac=1.12, spin_turns=2.2, elongated=True),
+        _make_rock(960, 615, 41.0, 1.5, 0.55, 0.0, 230.0, 2.0, 0.45, 9109, True, 1.12, shutter_frac=1.10, spin_turns=2.0, elongated=True),
+
+        # --- 5 Small Tumbling Curved-Flyby 3D Cratered Asteroids (crisp monochrome foreground/midground) ---
+        # Staggered away from infall shards so spacing stays balanced across every frame
+        _make_rock(330, 195, 41.0, 1.35, 0.55, 0.15, 220.0, 5.2, 0.61, 9201, False, 1.02, shutter_frac=0.48, spin_turns=1.4),
+        _make_rock(130, 115, 43.0, 1.50, 0.65, 0.0, 240.0, 4.2, 0.11, 9202, False, 0.96, shutter_frac=0.48, spin_turns=1.3),
+        _make_rock(595, 315, 41.5, 1.05, 0.55, 0.10, 180.0, 4.6, 0.83, 9203, False, 1.08, shutter_frac=0.46, spin_turns=1.5),
+        _make_rock(255, 515, 40.5, 1.65, 0.70, 0.0, 250.0, 4.0, 0.33, 9204, False, 1.02, shutter_frac=0.50, spin_turns=1.6),
+        _make_rock(815, 78, 42.5, 0.90, 0.75, 0.0, 190.0, 3.5, 0.94, 9205, False, 0.98, shutter_frac=0.46, spin_turns=1.4),
+    ]
+    return rocks
+
+
 # Worker process globals
 _G_MAPS = None
 _G_TEXTURES = None
 _G_STARS = None
 _G_STAR_PHASES = None
 _G_BLOOM_KERNEL_FFT = None
+_G_OBSTACLES = None
 _G_LOOP_SEC = 4.0
 
 _BLOOM_PAD = 64
@@ -601,11 +1130,12 @@ def _build_bloom_kernel_fft(h: int, w: int) -> np.ndarray:
 
 
 def _init_worker(cache_path_str: str, loop_sec: float):
-    global _G_MAPS, _G_TEXTURES, _G_STARS, _G_STAR_PHASES, _G_BLOOM_KERNEL_FFT, _G_LOOP_SEC
+    global _G_MAPS, _G_TEXTURES, _G_STARS, _G_STAR_PHASES, _G_BLOOM_KERNEL_FFT, _G_OBSTACLES, _G_LOOP_SEC
     data = np.load(cache_path_str)
     _G_MAPS = {k: data[k] for k in data.files if k != "version"}
     _G_LOOP_SEC = loop_sec
     _G_BLOOM_KERNEL_FFT = _build_bloom_kernel_fft(HEIGHT, WIDTH)
+    _G_OBSTACLES = _build_space_obstacles()
 
     _G_TEXTURES = {
         "streaks": _make_periodic_fbm(512, base_freq_x=3, base_freq_y=28, octaves=4, seed=101),
@@ -762,6 +1292,11 @@ def _render_single_frame(frame_idx_and_total):
         fg_block = np.where(fg_front0, np.float32(0.06), np.float32(1.0)) * np.exp(-fg_dust_tau[ring_mask] * np.float32(1.8))
         img[ring_mask] += ph_ring * np.power(np.clip(ph_g, np.float32(0.55), np.float32(1.75)), np.float32(1.35)) * shimmer * fg_block
 
+    # Render real-physics moving 3D space rocks & shards (strictly outside black hole shadow!)
+    sh, sw = img.shape
+    for rock in _G_OBSTACLES:
+        _render_moving_rock_shutter(img, rock, t_norm, n_frames, sh, sw)
+
     # 2x2 Box-filter downsample (sh, sw) -> (HEIGHT, WIDTH)
     hdr = img.reshape(HEIGHT, SUPERSAMPLE, WIDTH, SUPERSAMPLE).mean(axis=(1, 3))
 
@@ -795,31 +1330,41 @@ def encode_animated_webp(
     out_path: Path,
     duration_ms: int = DEFAULT_DURATION_MS,
     max_bytes: int = 4_500_000,
-    initial_quality: int = 82,
+    initial_quality: int = 78,
 ) -> tuple[int, int]:
     """Encode monochrome frames into a seamless looping animated WebP under GitHub's 5 MB limit."""
     pil_frames = [Image.fromarray(f, mode="L").convert("RGB") for f in frames_u8]
+    tmp_path = out_path.with_suffix(".tmp.webp")
 
-    for quality in (initial_quality, 76, 70, 64, 58, 52):
+    qualities = []
+    for q in (initial_quality, 74, 70, 66, 62, 56):
+        if q not in qualities and q <= initial_quality:
+            qualities.append(q)
+
+    used_q = qualities[-1]
+    for quality in qualities:
+        used_q = quality
         t0 = time.perf_counter()
         pil_frames[0].save(
-            out_path,
+            tmp_path,
             format="WEBP",
             save_all=True,
             append_images=pil_frames[1:],
             duration=duration_ms,
             loop=0,
             quality=quality,
-            method=6,
+            method=4,
             minimize_size=True,
         )
-        size = out_path.stat().st_size
+        size = tmp_path.stat().st_size
         dt = time.perf_counter() - t0
-        print(f"[WebP] Encoded quality={quality}: {size / (1024 * 1024):.2f} MB ({size:,} bytes) in {dt:.1f}s")
+        print(f"[WebP] Encoded quality={quality}: {size / (1024 * 1024):.2f} MiB ({size:,} bytes) in {dt:.1f}s", flush=True)
         if size <= max_bytes:
+            os.replace(tmp_path, out_path)
             return size, quality
 
-    return out_path.stat().st_size, quality
+    os.replace(tmp_path, out_path)
+    return out_path.stat().st_size, used_q
 
 
 def main():
@@ -831,10 +1376,29 @@ def main():
     parser.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 4) - 2), help="CPU worker processes")
     parser.add_argument("--cache", type=Path, default=Path("geodesic_cache.npz"), help="Geodesic precompute cache path")
     parser.add_argument("--preview", type=Path, default=None, help="Render only Frame 0 PNG to this path and exit")
+    parser.add_argument("--preview-strip", type=Path, default=None, help="Render 4-phase preview strip (0, 30, 60, 90) PNG and exit")
     parser.add_argument("--quality", type=int, default=82, help="Initial WebP quality (auto-stepped if > 4.5 MB)")
     args = parser.parse_args()
 
     build_or_load_geodesic_map(args.cache, workers=args.workers)
+
+    if args.preview_strip is not None:
+        print(f"[PreviewStrip] Rendering 4 phases -> {args.preview_strip}")
+        t0 = time.perf_counter()
+        _init_worker(str(args.cache), args.loop_sec)
+        phase_idxs = [0, args.frames // 4, args.frames // 2, (3 * args.frames) // 4]
+        tiles = []
+        for fi in phase_idxs:
+            _, arr = _render_single_frame((fi, args.frames))
+            tiles.append(Image.fromarray(arr, mode="L"))
+        strip = Image.new("L", (WIDTH * 2 + 12, HEIGHT * 2 + 12), 18)
+        for k, tile in enumerate(tiles):
+            r_i, c_i = divmod(k, 2)
+            strip.paste(tile, (c_i * (WIDTH + 12), r_i * (HEIGHT + 12)))
+        args.preview_strip.parent.mkdir(parents=True, exist_ok=True)
+        strip.save(args.preview_strip)
+        print(f"[PreviewStrip] Saved {args.preview_strip} in {time.perf_counter() - t0:.2f}s")
+        return
 
     if args.preview is not None:
         print(f"[Preview] Rendering Frame 0 -> {args.preview}")
@@ -862,7 +1426,7 @@ def main():
             done += 1
             if done % 20 == 0 or done == args.frames:
                 elapsed = time.perf_counter() - t0
-                print(f"  Rendered {done}/{args.frames} frames ({elapsed:.1f}s elapsed)")
+                print(f"  Rendered {done}/{args.frames} frames ({elapsed:.1f}s elapsed)", flush=True)
 
     duration_ms = int(round(1000.0 / args.fps))
     args.output.parent.mkdir(parents=True, exist_ok=True)
