@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260" width="260" height="260" role="img" aria-label="Floating monochrome astronaut in deep space">
+  <defs>
+    <radialGradient id="bgGlow" cx="52%" cy="46%" r="55%">
+      <stop offset="0%" stop-color="#141414" />
+      <stop offset="65%" stop-color="#050505" />
+      <stop offset="100%" stop-color="#000000" />
+    </radialGradient>
+    <linearGradient id="suitShade" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="55%" stop-color="#d8d8d8" />
+      <stop offset="100%" stop-color="#7c7c7c" />
+    </linearGradient>
+    <linearGradient id="visorGrad" x1="15%" y1="10%" x2="90%" y2="90%">
+      <stop offset="0%" stop-color="#2b2b2b" />
+      <stop offset="45%" stop-color="#0b0b0b" />
+      <stop offset="100%" stop-color="#000000" />
+    </linearGradient>
+    <linearGradient id="packShade" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#bdbdbd" />
+      <stop offset="100%" stop-color="#525252" />
+    </linearGradient>
+    <style>
+      @keyframes float {
+        0%, 100% { transform: translate(0px, 0px) rotate(-2deg); }
+        50% { transform: translate(0px, -9px) rotate(2.5deg); }
+      }
+      @keyframes twinkleA {
+        0%, 100% { opacity: 0.25; }
+        50% { opacity: 0.95; }
+      }
+      @keyframes twinkleB {
+        0%, 100% { opacity: 0.85; }
+        50% { opacity: 0.2; }
+      }
+      .astro {
+        transform-origin: 130px 130px;
+        animation: float 5.5s ease-in-out infinite;
+      }
+      .sa { animation: twinkleA 3.6s ease-in-out infinite; }
+      .sb { animation: twinkleB 4.4s ease-in-out infinite; }
+    </style>
+  </defs>
+
+  <!-- Pure monochrome space canvas -->
+  <rect width="260" height="260" rx="10" fill="url(#bgGlow)" stroke="#242424" stroke-width="1.2" />
+
+  <!-- Subtle starry void -->
+  <g fill="#ffffff">
+    <circle cx="28" cy="34" r="1.2" class="sa" />
+    <circle cx="62" cy="22" r="0.8" opacity="0.55" />
+    <circle cx="104" cy="40" r="0.9" class="sb" />
+    <circle cx="192" cy="26" r="1.3" class="sa" />
+    <circle cx="230" cy="52" r="0.9" opacity="0.7" />
+    <circle cx="218" cy="96" r="1.1" class="sb" />
+    <circle cx="42" cy="88" r="1.0" opacity="0.6" />
+    <circle cx="24" cy="148" r="1.2" class="sb" />
+    <circle cx="58" cy="192" r="0.9" class="sa" />
+    <circle cx="34" cy="226" r="1.1" opacity="0.5" />
+    <circle cx="96" cy="236" r="0.8" class="sb" />
+    <circle cx="176" cy="228" r="1.2" class="sa" />
+    <circle cx="226" cy="184" r="1.0" opacity="0.65" />
+    <circle cx="238" cy="230" r="0.8" class="sb" />
+    <circle cx="204" cy="144" r="0.7" opacity="0.45" />
+    <circle cx="74" cy="134" r="0.7" opacity="0.4" />
+  </g>
+
+  <!-- Faint orbital tether arc -->
+  <path d="M 18 214 Q 68 178 106 154" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1.2" stroke-dasharray="3 4" />
+
+  <!-- Floating monochrome astronaut -->
+  <g class="astro">
+    <!-- Life-support backpack -->
+    <rect x="103" y="96" width="54" height="58" rx="11" fill="url(#packShade)" stroke="#3d3d3d" stroke-width="1.4" transform="rotate(-14 130 125)" />
+    <line x1="150" y1="88" x2="158" y2="68" stroke="#c8c8c8" stroke-width="1.8" stroke-linecap="round" />
+    <circle cx="158.5" cy="66.5" r="2.2" fill="#ffffff" />
+
+    <!-- Left arm (reaching upward-left in zero-G) -->
+    <path d="M 110 109 C 90 104, 78 92, 68 78" fill="none" stroke="url(#suitShade)" stroke-width="15" stroke-linecap="round" />
+    <circle cx="66" cy="76" r="7.5" fill="#d4d4d4" stroke="#444444" stroke-width="1.2" />
+
+    <!-- Right arm (extended outward-right) -->
+    <path d="M 152 108 C 172 114, 186 126, 198 118" fill="none" stroke="url(#suitShade)" stroke-width="15" stroke-linecap="round" />
+    <circle cx="200" cy="117" r="7.5" fill="#e6e6e6" stroke="#444444" stroke-width="1.2" />
+
+    <!-- Left leg (bent knee) -->
+    <path d="M 121 154 C 110 174, 96 184, 84 202" fill="none" stroke="url(#suitShade)" stroke-width="17" stroke-linecap="round" />
+    <ellipse cx="80" cy="206" rx="10" ry="6.5" fill="#b8b8b8" stroke="#3a3a3a" stroke-width="1.2" transform="rotate(-30 80 206)" />
+
+    <!-- Right leg (drifting lower-right) -->
+    <path d="M 142 152 C 154 174, 152 192, 166 208" fill="none" stroke="url(#suitShade)" stroke-width="17" stroke-linecap="round" />
+    <ellipse cx="170" cy="211" rx="10" ry="6.5" fill="#d0d0d0" stroke="#3a3a3a" stroke-width="1.2" transform="rotate(24 170 211)" />
+
+    <!-- Torso suit -->
+    <rect x="108" y="102" width="44" height="56" rx="16" fill="url(#suitShade)" stroke="#484848" stroke-width="1.4" transform="rotate(-12 130 130)" />
+    <!-- Chest control pack -->
+    <rect x="119" y="114" width="22" height="17" rx="3.5" fill="#1b1b1b" stroke="#8a8a8a" stroke-width="1.1" transform="rotate(-12 130 122)" />
+    <circle cx="125" cy="121" r="1.8" fill="#ffffff" />
+    <circle cx="131" cy="120" r="1.8" fill="#9a9a9a" />
+    <rect x="124" y="125" width="12" height="2.2" rx="1" fill="#dcdcdc" transform="rotate(-12 130 126)" />
+    <!-- Waist belt -->
+    <path d="M 111 146 L 152 138" stroke="#2c2c2c" stroke-width="5" stroke-linecap="round" />
+    <rect x="128" y="139" width="8" height="6" rx="1.5" fill="#f0f0f0" transform="rotate(-12 132 142)" />
+
+    <!-- Helmet -->
+    <circle cx="126" cy="80" r="24" fill="url(#suitShade)" stroke="#555555" stroke-width="1.5" />
+    <!-- Visor -->
+    <ellipse cx="130" cy="80" rx="16.5" ry="13.5" fill="url(#visorGrad)" stroke="#9a9a9a" stroke-width="1.4" transform="rotate(-10 130 80)" />
+    <!-- Crisp monochrome visor specular reflection -->
+    <path d="M 121 73 C 125 69, 134 69, 139 72" fill="none" stroke="#ffffff" stroke-opacity="0.78" stroke-width="2.2" stroke-linecap="round" />
+    <circle cx="141" cy="76" r="1.5" fill="#ffffff" opacity="0.65" />
+  </g>
+</svg>
