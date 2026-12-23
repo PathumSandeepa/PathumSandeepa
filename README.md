@@ -10,7 +10,6 @@
 </p>
 
 <br />
----
 
 <p align="center">
   <img width="49%" src="./assets/stats/github-stats.svg" alt="Pathum's GitHub Stats" />
