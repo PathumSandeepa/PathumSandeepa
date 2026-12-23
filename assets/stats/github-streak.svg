@@ -5,16 +5,18 @@
     .sub-label { font: 600 13px 'Segoe UI', Ubuntu, Sans-Serif; fill: #d4d4d4; }
     .cur-label { font: 700 13px 'Segoe UI', Ubuntu, Sans-Serif; fill: #ffffff; }
     .date-text { font: 400 11.5px 'Segoe UI', Ubuntu, Sans-Serif; fill: #8b949e; }
+    .year-text { font: 600 11px 'Segoe UI', Ubuntu, Sans-Serif; fill: #b0b0b0; }
   </style>
   <rect x="0.5" y="0.5" width="494" height="194" rx="6" fill="#000000" stroke="#30363d" />
   <line x1="165" y1="28" x2="165" y2="168" stroke="#30363d" stroke-width="1" />
   <line x1="330" y1="28" x2="330" y2="168" stroke="#30363d" stroke-width="1" />
 
-  <!-- Total Contributions -->
+  <!-- Total Contributions (All-Time + Current Year sub-label) -->
   <g transform="translate(82.5, 0)">
-    <text x="0" y="86" text-anchor="middle" class="big-num">1,232</text>
-    <text x="0" y="114" text-anchor="middle" class="sub-label">Total Contributions</text>
-    <text x="0" y="138" text-anchor="middle" class="date-text">Jul 4, 2021 - Present</text>
+    <text x="0" y="78" text-anchor="middle" class="big-num">1,232</text>
+    <text x="0" y="106" text-anchor="middle" class="sub-label">Total Contributions</text>
+    <text x="0" y="129" text-anchor="middle" class="date-text">Jul 4, 2021 - Present</text>
+    <text x="0" y="150" text-anchor="middle" class="year-text">2026: 879</text>
   </g>
 
   <!-- Current Streak -->

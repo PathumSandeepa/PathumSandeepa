@@ -305,9 +305,14 @@ def _compute_streaks(day_counts: dict[str, int]) -> dict:
         same_yr = s.year == e.year == today.year
         return f"{_fmt_date(s, include_year=not same_yr)} - {_fmt_date(e, include_year=not same_yr)}"
 
+    # Current calendar year contributions (e.g. "2026: 879")
+    cur_year_contribs = sum(v for d, v in valid_days if d.year == today.year)
+
     return {
         "total_contributions": total_contribs,
         "total_range": f"{_fmt_date(first_date, include_year=True)} - Present",
+        "current_year": today.year,
+        "current_year_contributions": cur_year_contribs,
         "current_streak": current_len,
         "current_range": _range_label(current_start, current_end, current_len),
         "longest_streak": longest_len,
@@ -316,7 +321,7 @@ def _compute_streaks(day_counts: dict[str, int]) -> dict:
     }
 
 
-def _render_github_stats_svg(stats: dict) -> str:
+def _render_github_stats_svg(stats: dict, streaks: dict) -> str:
     """Render 495x195 pure monochrome GitHub Stats card matching the blackhole README theme."""
     grade, progress = _compute_rank(
         stats["commits_last_year"],
@@ -332,7 +337,7 @@ def _render_github_stats_svg(stats: dict) -> str:
     rows = [
         ("Total Stars Earned:", f"{stats['stars']:,}",
          "M8 .25a.75.75 0 01.673.418l1.882 3.815 4.21.612a.75.75 0 01.416 1.279l-3.046 2.97.719 4.192a.75.75 0 01-1.088.791L8 12.347l-3.766 1.98a.75.75 0 01-1.088-.79l.72-4.194L.818 6.374a.75.75 0 01.416-1.28l4.21-.611L7.327.668A.75.75 0 018 .25zm0 2.445L6.615 5.5a.75.75 0 01-.564.41l-3.097.45 2.24 2.184a.75.75 0 01.216.664l-.528 3.084 2.769-1.456a.75.75 0 01.698 0l2.77 1.456-.53-3.084a.75.75 0 01.216-.664l2.24-2.183-3.096-.45a.75.75 0 01-.564-.41L8 2.694v.001z"),
-        ("Total Commits (last year):", f"{stats['commits_last_year']:,}",
+        ("Total Contributions:", f"{streaks['total_contributions']:,}",
          "M1.643 3.143L.427 1.927A.25.25 0 000 2.104V5.75c0 .138.112.25.25.25h3.646a.25.25 0 00.177-.427L2.715 4.215a6.5 6.5 0 11-1.18 4.458.75.75 0 10-1.493.154 8.001 8.001 0 101.6-5.684zM7.75 4a.75.75 0 01.75.75v2.992l2.028.812a.75.75 0 01-.557 1.392l-2.5-1A.75.75 0 017 8.25v-3.5A.75.75 0 017.75 4z"),
         ("Total PRs:", f"{stats['prs']:,}",
          "M7.177 3.073L9.573.677A.25.25 0 0110 .854v4.792a.25.25 0 01-.427.177L7.177 3.427a.25.25 0 010-.354zM3.75 2.5a.75.75 0 100 1.5.75.75 0 000-1.5zm-2.25.75a2.25 2.25 0 113 2.122v5.256a2.251 2.251 0 11-1.5 0V5.372A2.25 2.25 0 011.5 3.25zM11 2.5h-1V4h1a1 1 0 011 1v5.628a2.251 2.251 0 101.5 0V5A2.5 2.5 0 0011 2.5zm1 10.25a.75.75 0 111.5 0 .75.75 0 01-1.5 0zM3.75 12a.75.75 0 100 1.5.75.75 0 000-1.5z"),
@@ -381,6 +386,7 @@ def _render_streak_svg(streaks: dict) -> str:
     total_str = f"{streaks['total_contributions']:,}"
     cur_str = f"{streaks['current_streak']:,}"
     long_str = f"{streaks['longest_streak']:,}"
+    year_sub = f"{streaks['current_year']}: {streaks['current_year_contributions']:,}"
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="495" height="195" viewBox="0 0 495 195" fill="none" role="img" aria-label="{html.escape(DISPLAY_NAME)}'s GitHub Streak">
   <style>
@@ -389,16 +395,18 @@ def _render_streak_svg(streaks: dict) -> str:
     .sub-label {{ font: 600 13px 'Segoe UI', Ubuntu, Sans-Serif; fill: #d4d4d4; }}
     .cur-label {{ font: 700 13px 'Segoe UI', Ubuntu, Sans-Serif; fill: #ffffff; }}
     .date-text {{ font: 400 11.5px 'Segoe UI', Ubuntu, Sans-Serif; fill: #8b949e; }}
+    .year-text {{ font: 600 11px 'Segoe UI', Ubuntu, Sans-Serif; fill: #b0b0b0; }}
   </style>
   <rect x="0.5" y="0.5" width="494" height="194" rx="6" fill="#000000" stroke="#30363d" />
   <line x1="165" y1="28" x2="165" y2="168" stroke="#30363d" stroke-width="1" />
   <line x1="330" y1="28" x2="330" y2="168" stroke="#30363d" stroke-width="1" />
 
-  <!-- Total Contributions -->
+  <!-- Total Contributions (All-Time + Current Year sub-label) -->
   <g transform="translate(82.5, 0)">
-    <text x="0" y="86" text-anchor="middle" class="big-num">{html.escape(total_str)}</text>
-    <text x="0" y="114" text-anchor="middle" class="sub-label">Total Contributions</text>
-    <text x="0" y="138" text-anchor="middle" class="date-text">{html.escape(streaks['total_range'])}</text>
+    <text x="0" y="78" text-anchor="middle" class="big-num">{html.escape(total_str)}</text>
+    <text x="0" y="106" text-anchor="middle" class="sub-label">Total Contributions</text>
+    <text x="0" y="129" text-anchor="middle" class="date-text">{html.escape(streaks['total_range'])}</text>
+    <text x="0" y="150" text-anchor="middle" class="year-text">{html.escape(year_sub)}</text>
   </g>
 
   <!-- Current Streak -->
@@ -549,7 +557,7 @@ def main():
     streaks = _compute_streaks(stats["day_counts"])
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    (OUT_DIR / "github-stats.svg").write_text(_render_github_stats_svg(stats), encoding="utf-8")
+    (OUT_DIR / "github-stats.svg").write_text(_render_github_stats_svg(stats, streaks), encoding="utf-8")
     (OUT_DIR / "github-streak.svg").write_text(_render_streak_svg(streaks), encoding="utf-8")
     (OUT_DIR / "contribution-graph.svg").write_text(_render_contribution_graph_svg(streaks["last_31"]), encoding="utf-8")
 
