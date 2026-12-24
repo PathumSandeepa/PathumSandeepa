@@ -19,3 +19,7 @@
 <p align="center">
   <img width="100%" src="./assets/stats/contribution-graph.svg" alt="Pathum's Contribution Graph" />
 </p>
+
+<p align="center">
+  <img width="100%" src="./assets/location-map.svg" alt="6.9271° N, 79.8612° E" />
+</p>
