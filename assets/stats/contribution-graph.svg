@@ -67,68 +67,68 @@
   <text x="62" y="103.2" text-anchor="end" class="tick">40</text>
   <text x="62" y="82.6" text-anchor="end" class="tick">45</text>
   <text x="62" y="62.0" text-anchor="end" class="tick">50</text>
-  <text x="74.0" y="284" text-anchor="middle" class="tick">25</text>
-  <text x="103.7" y="284" text-anchor="middle" class="tick">26</text>
-  <text x="133.5" y="284" text-anchor="middle" class="tick">27</text>
-  <text x="163.2" y="284" text-anchor="middle" class="tick">28</text>
-  <text x="192.9" y="284" text-anchor="middle" class="tick">29</text>
-  <text x="222.7" y="284" text-anchor="middle" class="tick">30</text>
-  <text x="252.4" y="284" text-anchor="middle" class="tick">1</text>
-  <text x="282.1" y="284" text-anchor="middle" class="tick">2</text>
-  <text x="311.9" y="284" text-anchor="middle" class="tick">3</text>
-  <text x="341.6" y="284" text-anchor="middle" class="tick">4</text>
-  <text x="371.3" y="284" text-anchor="middle" class="tick">5</text>
-  <text x="401.1" y="284" text-anchor="middle" class="tick">6</text>
-  <text x="430.8" y="284" text-anchor="middle" class="tick">7</text>
-  <text x="460.5" y="284" text-anchor="middle" class="tick">8</text>
-  <text x="490.3" y="284" text-anchor="middle" class="tick">9</text>
-  <text x="520.0" y="284" text-anchor="middle" class="tick">10</text>
-  <text x="549.7" y="284" text-anchor="middle" class="tick">11</text>
-  <text x="579.5" y="284" text-anchor="middle" class="tick">12</text>
-  <text x="609.2" y="284" text-anchor="middle" class="tick">13</text>
-  <text x="638.9" y="284" text-anchor="middle" class="tick">14</text>
-  <text x="668.7" y="284" text-anchor="middle" class="tick">15</text>
-  <text x="698.4" y="284" text-anchor="middle" class="tick">16</text>
-  <text x="728.1" y="284" text-anchor="middle" class="tick">17</text>
-  <text x="757.9" y="284" text-anchor="middle" class="tick">18</text>
-  <text x="787.6" y="284" text-anchor="middle" class="tick">19</text>
-  <text x="817.3" y="284" text-anchor="middle" class="tick">20</text>
-  <text x="847.1" y="284" text-anchor="middle" class="tick">21</text>
-  <text x="876.8" y="284" text-anchor="middle" class="tick">22</text>
-  <text x="906.5" y="284" text-anchor="middle" class="tick">23</text>
-  <text x="936.3" y="284" text-anchor="middle" class="tick">24</text>
-  <text x="966.0" y="284" text-anchor="middle" class="tick">25</text>
-  <path d="M 74.0 202.2 C 79.0 204.3, 93.8 209.1, 103.7 214.6 C 113.6 220.1, 123.6 235.2, 133.5 235.2 C 143.4 235.2, 153.3 242.7, 163.2 214.6 C 173.1 186.4, 183.0 68.3, 192.9 66.2 C 202.8 64.2, 212.8 186.4, 222.7 202.2 C 232.6 218.0, 242.5 151.4, 252.4 161.0 C 262.3 170.6, 272.2 247.5, 282.1 259.9 C 292.0 264.0, 302.0 236.5, 311.9 235.2 C 321.8 233.8, 331.7 246.8, 341.6 251.6 C 351.5 256.4, 361.4 264.0, 371.3 264.0 C 381.2 257.8, 391.2 220.7, 401.1 214.6 C 411.0 208.4, 420.9 219.4, 430.8 226.9 C 440.7 234.5, 450.6 253.7, 460.5 259.9 C 470.4 264.0, 480.4 263.3, 490.3 264.0 C 500.2 264.0, 510.1 264.0, 520.0 264.0 C 529.9 264.0, 539.8 264.0, 549.7 264.0 C 559.6 253.7, 569.6 206.3, 579.5 202.2 C 589.4 198.1, 599.3 229.0, 609.2 239.3 C 619.1 249.6, 629.0 264.0, 638.9 264.0 C 648.8 261.9, 658.8 231.0, 668.7 226.9 C 678.6 222.8, 688.5 243.4, 698.4 239.3 C 708.3 235.2, 718.2 202.9, 728.1 202.2 C 738.0 201.5, 748.0 231.7, 757.9 235.2 C 767.8 238.6, 777.7 220.1, 787.6 222.8 C 797.5 225.5, 807.4 251.6, 817.3 251.6 C 827.2 251.6, 837.2 221.4, 847.1 222.8 C 857.0 224.2, 866.9 257.8, 876.8 259.9 C 886.7 261.9, 896.6 237.2, 906.5 235.2 C 916.4 233.1, 926.4 242.7, 936.3 247.5 C 946.2 252.3, 961.0 261.3, 966.0 264.0 L 966.0 264.0 L 74.0 264.0 Z" fill="url(#areaFill)" />
-  <path d="M 74.0 202.2 C 79.0 204.3, 93.8 209.1, 103.7 214.6 C 113.6 220.1, 123.6 235.2, 133.5 235.2 C 143.4 235.2, 153.3 242.7, 163.2 214.6 C 173.1 186.4, 183.0 68.3, 192.9 66.2 C 202.8 64.2, 212.8 186.4, 222.7 202.2 C 232.6 218.0, 242.5 151.4, 252.4 161.0 C 262.3 170.6, 272.2 247.5, 282.1 259.9 C 292.0 264.0, 302.0 236.5, 311.9 235.2 C 321.8 233.8, 331.7 246.8, 341.6 251.6 C 351.5 256.4, 361.4 264.0, 371.3 264.0 C 381.2 257.8, 391.2 220.7, 401.1 214.6 C 411.0 208.4, 420.9 219.4, 430.8 226.9 C 440.7 234.5, 450.6 253.7, 460.5 259.9 C 470.4 264.0, 480.4 263.3, 490.3 264.0 C 500.2 264.0, 510.1 264.0, 520.0 264.0 C 529.9 264.0, 539.8 264.0, 549.7 264.0 C 559.6 253.7, 569.6 206.3, 579.5 202.2 C 589.4 198.1, 599.3 229.0, 609.2 239.3 C 619.1 249.6, 629.0 264.0, 638.9 264.0 C 648.8 261.9, 658.8 231.0, 668.7 226.9 C 678.6 222.8, 688.5 243.4, 698.4 239.3 C 708.3 235.2, 718.2 202.9, 728.1 202.2 C 738.0 201.5, 748.0 231.7, 757.9 235.2 C 767.8 238.6, 777.7 220.1, 787.6 222.8 C 797.5 225.5, 807.4 251.6, 817.3 251.6 C 827.2 251.6, 837.2 221.4, 847.1 222.8 C 857.0 224.2, 866.9 257.8, 876.8 259.9 C 886.7 261.9, 896.6 237.2, 906.5 235.2 C 916.4 233.1, 926.4 242.7, 936.3 247.5 C 946.2 252.3, 961.0 261.3, 966.0 264.0" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" />
-  <circle cx="74.0" cy="202.2" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
-  <circle cx="103.7" cy="214.6" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
-  <circle cx="133.5" cy="235.2" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
-  <circle cx="163.2" cy="214.6" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
-  <circle cx="192.9" cy="66.2" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
-  <circle cx="222.7" cy="202.2" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
-  <circle cx="252.4" cy="161.0" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
-  <circle cx="282.1" cy="259.9" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
-  <circle cx="311.9" cy="235.2" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
-  <circle cx="341.6" cy="251.6" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
-  <circle cx="371.3" cy="264.0" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
-  <circle cx="401.1" cy="214.6" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
-  <circle cx="430.8" cy="226.9" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
-  <circle cx="460.5" cy="259.9" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
+  <text x="74.0" y="284" text-anchor="middle" class="tick">26</text>
+  <text x="103.7" y="284" text-anchor="middle" class="tick">27</text>
+  <text x="133.5" y="284" text-anchor="middle" class="tick">28</text>
+  <text x="163.2" y="284" text-anchor="middle" class="tick">29</text>
+  <text x="192.9" y="284" text-anchor="middle" class="tick">30</text>
+  <text x="222.7" y="284" text-anchor="middle" class="tick">1</text>
+  <text x="252.4" y="284" text-anchor="middle" class="tick">2</text>
+  <text x="282.1" y="284" text-anchor="middle" class="tick">3</text>
+  <text x="311.9" y="284" text-anchor="middle" class="tick">4</text>
+  <text x="341.6" y="284" text-anchor="middle" class="tick">5</text>
+  <text x="371.3" y="284" text-anchor="middle" class="tick">6</text>
+  <text x="401.1" y="284" text-anchor="middle" class="tick">7</text>
+  <text x="430.8" y="284" text-anchor="middle" class="tick">8</text>
+  <text x="460.5" y="284" text-anchor="middle" class="tick">9</text>
+  <text x="490.3" y="284" text-anchor="middle" class="tick">10</text>
+  <text x="520.0" y="284" text-anchor="middle" class="tick">11</text>
+  <text x="549.7" y="284" text-anchor="middle" class="tick">12</text>
+  <text x="579.5" y="284" text-anchor="middle" class="tick">13</text>
+  <text x="609.2" y="284" text-anchor="middle" class="tick">14</text>
+  <text x="638.9" y="284" text-anchor="middle" class="tick">15</text>
+  <text x="668.7" y="284" text-anchor="middle" class="tick">16</text>
+  <text x="698.4" y="284" text-anchor="middle" class="tick">17</text>
+  <text x="728.1" y="284" text-anchor="middle" class="tick">18</text>
+  <text x="757.9" y="284" text-anchor="middle" class="tick">19</text>
+  <text x="787.6" y="284" text-anchor="middle" class="tick">20</text>
+  <text x="817.3" y="284" text-anchor="middle" class="tick">21</text>
+  <text x="847.1" y="284" text-anchor="middle" class="tick">22</text>
+  <text x="876.8" y="284" text-anchor="middle" class="tick">23</text>
+  <text x="906.5" y="284" text-anchor="middle" class="tick">24</text>
+  <text x="936.3" y="284" text-anchor="middle" class="tick">25</text>
+  <text x="966.0" y="284" text-anchor="middle" class="tick">26</text>
+  <path d="M 74.0 214.6 C 79.0 218.0, 93.8 235.2, 103.7 235.2 C 113.6 235.2, 123.6 242.7, 133.5 214.6 C 143.4 186.4, 153.3 68.3, 163.2 66.2 C 173.1 64.2, 183.0 186.4, 192.9 202.2 C 202.8 218.0, 212.8 151.4, 222.7 161.0 C 232.6 170.6, 242.5 247.5, 252.4 259.9 C 262.3 264.0, 272.2 236.5, 282.1 235.2 C 292.0 233.8, 302.0 246.8, 311.9 251.6 C 321.8 256.4, 331.7 264.0, 341.6 264.0 C 351.5 257.8, 361.4 220.7, 371.3 214.6 C 381.2 208.4, 391.2 219.4, 401.1 226.9 C 411.0 234.5, 420.9 253.7, 430.8 259.9 C 440.7 264.0, 450.6 263.3, 460.5 264.0 C 470.4 264.0, 480.4 264.0, 490.3 264.0 C 500.2 264.0, 510.1 264.0, 520.0 264.0 C 529.9 253.7, 539.8 206.3, 549.7 202.2 C 559.6 198.1, 569.6 229.0, 579.5 239.3 C 589.4 249.6, 599.3 264.0, 609.2 264.0 C 619.1 261.9, 629.0 231.0, 638.9 226.9 C 648.8 222.8, 658.8 243.4, 668.7 239.3 C 678.6 235.2, 688.5 202.9, 698.4 202.2 C 708.3 201.5, 718.2 231.7, 728.1 235.2 C 738.0 238.6, 748.0 220.1, 757.9 222.8 C 767.8 225.5, 777.7 251.6, 787.6 251.6 C 797.5 251.6, 807.4 221.4, 817.3 222.8 C 827.2 224.2, 837.2 257.8, 847.1 259.9 C 857.0 261.9, 866.9 237.2, 876.8 235.2 C 886.7 233.1, 896.6 242.7, 906.5 247.5 C 916.4 252.3, 926.4 261.3, 936.3 264.0 C 946.2 264.0, 961.0 264.0, 966.0 264.0 L 966.0 264.0 L 74.0 264.0 Z" fill="url(#areaFill)" />
+  <path d="M 74.0 214.6 C 79.0 218.0, 93.8 235.2, 103.7 235.2 C 113.6 235.2, 123.6 242.7, 133.5 214.6 C 143.4 186.4, 153.3 68.3, 163.2 66.2 C 173.1 64.2, 183.0 186.4, 192.9 202.2 C 202.8 218.0, 212.8 151.4, 222.7 161.0 C 232.6 170.6, 242.5 247.5, 252.4 259.9 C 262.3 264.0, 272.2 236.5, 282.1 235.2 C 292.0 233.8, 302.0 246.8, 311.9 251.6 C 321.8 256.4, 331.7 264.0, 341.6 264.0 C 351.5 257.8, 361.4 220.7, 371.3 214.6 C 381.2 208.4, 391.2 219.4, 401.1 226.9 C 411.0 234.5, 420.9 253.7, 430.8 259.9 C 440.7 264.0, 450.6 263.3, 460.5 264.0 C 470.4 264.0, 480.4 264.0, 490.3 264.0 C 500.2 264.0, 510.1 264.0, 520.0 264.0 C 529.9 253.7, 539.8 206.3, 549.7 202.2 C 559.6 198.1, 569.6 229.0, 579.5 239.3 C 589.4 249.6, 599.3 264.0, 609.2 264.0 C 619.1 261.9, 629.0 231.0, 638.9 226.9 C 648.8 222.8, 658.8 243.4, 668.7 239.3 C 678.6 235.2, 688.5 202.9, 698.4 202.2 C 708.3 201.5, 718.2 231.7, 728.1 235.2 C 738.0 238.6, 748.0 220.1, 757.9 222.8 C 767.8 225.5, 777.7 251.6, 787.6 251.6 C 797.5 251.6, 807.4 221.4, 817.3 222.8 C 827.2 224.2, 837.2 257.8, 847.1 259.9 C 857.0 261.9, 866.9 237.2, 876.8 235.2 C 886.7 233.1, 896.6 242.7, 906.5 247.5 C 916.4 252.3, 926.4 261.3, 936.3 264.0 C 946.2 264.0, 961.0 264.0, 966.0 264.0" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" />
+  <circle cx="74.0" cy="214.6" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
+  <circle cx="103.7" cy="235.2" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
+  <circle cx="133.5" cy="214.6" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
+  <circle cx="163.2" cy="66.2" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
+  <circle cx="192.9" cy="202.2" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
+  <circle cx="222.7" cy="161.0" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
+  <circle cx="252.4" cy="259.9" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
+  <circle cx="282.1" cy="235.2" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
+  <circle cx="311.9" cy="251.6" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
+  <circle cx="341.6" cy="264.0" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
+  <circle cx="371.3" cy="214.6" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
+  <circle cx="401.1" cy="226.9" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
+  <circle cx="430.8" cy="259.9" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
+  <circle cx="460.5" cy="264.0" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
   <circle cx="490.3" cy="264.0" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
   <circle cx="520.0" cy="264.0" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
-  <circle cx="549.7" cy="264.0" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
-  <circle cx="579.5" cy="202.2" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
-  <circle cx="609.2" cy="239.3" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
-  <circle cx="638.9" cy="264.0" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
-  <circle cx="668.7" cy="226.9" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
-  <circle cx="698.4" cy="239.3" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
-  <circle cx="728.1" cy="202.2" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
-  <circle cx="757.9" cy="235.2" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
-  <circle cx="787.6" cy="222.8" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
-  <circle cx="817.3" cy="251.6" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
-  <circle cx="847.1" cy="222.8" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
-  <circle cx="876.8" cy="259.9" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
-  <circle cx="906.5" cy="235.2" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
-  <circle cx="936.3" cy="247.5" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
+  <circle cx="549.7" cy="202.2" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
+  <circle cx="579.5" cy="239.3" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
+  <circle cx="609.2" cy="264.0" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
+  <circle cx="638.9" cy="226.9" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
+  <circle cx="668.7" cy="239.3" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
+  <circle cx="698.4" cy="202.2" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
+  <circle cx="728.1" cy="235.2" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
+  <circle cx="757.9" cy="222.8" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
+  <circle cx="787.6" cy="251.6" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
+  <circle cx="817.3" cy="222.8" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
+  <circle cx="847.1" cy="259.9" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
+  <circle cx="876.8" cy="235.2" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
+  <circle cx="906.5" cy="247.5" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
+  <circle cx="936.3" cy="264.0" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
   <circle cx="966.0" cy="264.0" r="3.4" fill="#ffffff" stroke="#000000" stroke-width="1" />
 </svg>
