@@ -36,7 +36,7 @@
     <circle cx="0" cy="0" r="38.0" stroke="#262626" stroke-width="6" fill="none" />
     <circle cx="0" cy="0" r="38.0" stroke="#ffffff" stroke-width="6" fill="none"
             stroke-linecap="round" stroke-dasharray="238.76"
-            stroke-dashoffset="105.01" transform="rotate(-90)" />
+            stroke-dashoffset="105.11" transform="rotate(-90)" />
     <text x="0" y="8" text-anchor="middle" class="grade">B+</text>
   </g>
 </svg>
