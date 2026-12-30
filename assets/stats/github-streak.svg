@@ -13,10 +13,10 @@
 
   <!-- Total Contributions (All-Time + Current Year sub-label) -->
   <g transform="translate(82.5, 0)">
-    <text x="0" y="78" text-anchor="middle" class="big-num">1,396</text>
+    <text x="0" y="78" text-anchor="middle" class="big-num">1,411</text>
     <text x="0" y="106" text-anchor="middle" class="sub-label">Total Contributions</text>
     <text x="0" y="129" text-anchor="middle" class="date-text">Jul 4, 2021 - Present</text>
-    <text x="0" y="150" text-anchor="middle" class="year-text">2026: 1,043</text>
+    <text x="0" y="150" text-anchor="middle" class="year-text">2026: 1,058</text>
   </g>
 
   <!-- Current Streak -->
