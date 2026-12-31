@@ -16,7 +16,7 @@
     <text x="0" y="78" text-anchor="middle" class="big-num">1,316</text>
     <text x="0" y="106" text-anchor="middle" class="sub-label">Total Contributions</text>
     <text x="0" y="129" text-anchor="middle" class="date-text">Jul 4, 2021 - Present</text>
-    <text x="0" y="150" text-anchor="middle" class="year-text">2026: 963</text>
+    <text x="0" y="150" text-anchor="middle" class="year-text">2027: 0</text>
   </g>
 
   <!-- Current Streak -->
@@ -35,6 +35,6 @@
   <g transform="translate(412.5, 0)">
     <text x="0" y="86" text-anchor="middle" class="big-num">16</text>
     <text x="0" y="114" text-anchor="middle" class="sub-label">Longest Streak</text>
-    <text x="0" y="138" text-anchor="middle" class="date-text">Nov 19 - Dec 4</text>
+    <text x="0" y="138" text-anchor="middle" class="date-text">Nov 19, 2026 - Dec 4, 2026</text>
   </g>
 </svg>
